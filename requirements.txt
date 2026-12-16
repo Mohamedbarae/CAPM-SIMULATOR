@@ -1,0 +1,76 @@
+## Dependencies
+
+The project relies on a small set of mature scientific Python libraries:
+
+### NumPy
+
+Numerical computing backbone used for:
+
+- Vectorized mathematical operations
+- Matrix algebra
+- Covariance calculations
+- Monte Carlo portfolio generation
+
+### Pandas
+
+Data manipulation and time-series analysis:
+
+- Historical price processing
+- Return calculations
+- Portfolio statistics
+- Financial dataset management
+
+### Matplotlib
+
+Visualization engine used to generate:
+
+- Security Market Line (SML)
+- Capital Market Line (CML)
+- Monte Carlo portfolio clouds
+- Cumulative performance charts
+
+### yfinance
+
+Yahoo Finance API wrapper providing:
+
+( Even though the API is free , usage can be throttled by the api if it exceeds certain limit)
+
+- Historical market data retrieval
+- Adjusted closing prices
+- Treasury Bill yield data
+- Benchmark index data
+
+### Standard Library
+
+The project also leverages Python's built-in modules:
+
+#### math
+
+Used for:
+
+- Square root calculations
+- Annualization formulas
+- Financial metric computations
+
+#### random
+
+Used during Monte Carlo simulations for random portfolio weight generation.
+
+---
+
+## Requirements
+
+Install all dependencies with:
+
+```bash
+pip install -r requirements.txt
+```
+
+Contents of `requirements.txt`:
+
+```txt
+numpy              2.5.5
+pandas             3.1.1
+matplotlib         3.11.2
+yfinance           1.8.0
+```
