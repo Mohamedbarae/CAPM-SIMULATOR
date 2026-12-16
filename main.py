@@ -11,7 +11,22 @@ marché = ['^SP500TR']
 noms = ['Microsoft' ,'Walmart','Bank of America','Caterpillar']  
 
 actif_sans_risque = ['^IRX']     # les bons de trésors américains à 3 mois 
-P=actions + marché
+P= actions + marché
+
+
+
+
+def attribution_noms(actifs):
+    noms=[]
+    for actif in actifs :
+        t=yf.Ticker(actif)  
+        nom =t.info.get('shortName')
+        noms.append(nom)
+    
+    print(noms)
+    return noms
+
+
 
 #=========================================== PARTIE 1 : ANALYSE DES ACTIONS ET DU MARCHÉ =================================================================================
 
@@ -194,7 +209,7 @@ def alpha_jensen_portefeuille_optimal(rentabilité_moyenne_portefeuille,medaf_p)
 
 
 
-
+noms=attribution_noms(actions)
 df =télécharger_et_afficher_les_données(P)
 rendements =calculer_les_rendements_mensuels(df)
 moyennes,volatilités =calculer_les_moyennes_et_volatilités(rendements)
