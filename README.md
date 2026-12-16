@@ -2,9 +2,15 @@
 
 ## Overview
 
-BETA-QLAB is a Python-based financial simulation project designed to implement the Capital Asset Pricing Model (CAPM) on real-world stock market data.
+This is a Python-based financial simulation project designed to implement the Capital Asset Pricing Model (CAPM) on real-world stock market data.
+
+IMPORTANT : This project serves as a detailed prototype for a more sophisticated  decision-support investment simulator called BETA-QLAB® .
+
 
 The project analyzes, compares, and optimizes a portfolio composed of selected NYSE-listed stocks by combining modern portfolio theory, CAPM analytics, Monte Carlo simulation, and quantitative risk-adjusted performance metrics. It serves as both an educational and practical tool for portfolio construction and investment analysis. 
+
+
+
 
 ---
 
