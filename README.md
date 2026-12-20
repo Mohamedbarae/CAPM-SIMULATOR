@@ -1,4 +1,4 @@
-# 📈 BETA-QLAB – CAPM Portfolio Optimization Simulator
+# BETA-QLAB – CAPM Portfolio Optimization Simulator
 
 ## Overview
 
