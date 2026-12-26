@@ -48,7 +48,7 @@ The project analyzes four major U.S. companies representing different sectors of
 
 ### Risk-Free Asset
 
-- 3-Month U.S. Treasury Bill (`^IRX`) 【1-8ceb6c】
+- 3-Month U.S. Treasury Bill (`^IRX`) 
 
 ---
 
@@ -63,7 +63,7 @@ Key characteristics:
 - Monthly frequency
 - Five-year observation period
 - Dividend-adjusted prices
-- Split-adjusted prices 【1-8ceb6c】
+- Split-adjusted prices 
 
 ---
 
@@ -138,7 +138,7 @@ For each portfolio, the simulator calculates:
 - Portfolio volatility
 - Sharpe Ratio
 
-The portfolio achieving the highest Sharpe Ratio is selected as the optimal portfolio. 【1-8ceb6c】
+The portfolio achieving the highest Sharpe Ratio is selected as the optimal portfolio. 
 
 ---
 
