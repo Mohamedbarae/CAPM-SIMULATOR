@@ -5,15 +5,10 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import numpy as np
 
-actions=['MSFT' ,'WMT','BAC','CAT'] 
-marché = ['^SP500TR']
-
-noms = ['Microsoft' ,'Walmart','Bank of America','Caterpillar']  
-
-actif_sans_risque = ['^IRX']     # les bons de trésors américains à 3 mois 
-P= actions + marché
-
-
+actions=['MSFT' ,'WMT','BAC','CAT']            # Tickers des actifs choisis 
+marché = '^SP500TR'                            # Ticker de l'indice      
+actif_sans_risque = ['^IRX']                   # Tickers des bons de trésors américains à 3 mois 
+P=actions + [marché]
 
 
 def attribution_noms(actifs):
@@ -26,23 +21,20 @@ def attribution_noms(actifs):
     print(noms)
     return noms
 
-
-
 #=========================================== PARTIE 1 : ANALYSE DES ACTIONS ET DU MARCHÉ =================================================================================
 
 
 # Téléchargement des cours boursiers ajustés (aux dividendes et aux splits) des actions : Microsoft , Walmart , Bank of America , Caterpillar et de l'indice S&P 500 Total Return .
-def télécharger_et_afficher_les_données (valeurs):
+def télécharger_et_afficher_les_données (actifs_et_marché):
 
-    cours=yf.download(valeurs,period='5y',interval='1mo',auto_adjust='True')
+    cours=yf.download(actifs_et_marché,period='5y',interval='1mo',auto_adjust='True')
 
-    df=cours['Close'].round(2)[valeurs]
+    df=cours['Close'].round(2)
     print('=========== COURS AJUSTÉS AUX DIVIDENDES ET AUX SPLITS :========')
     print(df.to_string())
     return df
 
 
-# Calcul des rendements mensuels :
 def calculer_les_rendements_mensuels(df):
     rendements=df.pct_change().dropna()
     print('\n=============RENDEMENTS MENSUELS EN % :==========')
@@ -51,14 +43,17 @@ def calculer_les_rendements_mensuels(df):
 
     return rendements
 
-
-# Calcul des rentabilités moyennes et les volatilités : 
+ 
 def calculer_les_moyennes_et_volatilités(rendements):
     moyennes=rendements.mean()
     volatilités =rendements.std()
     
 
     return moyennes,volatilités
+
+
+
+
 
 def annualiser_stats(moyennes,volatilités):
     moyennes_annualisées = (1+moyennes)**12-1
@@ -71,32 +66,24 @@ def annualiser_stats(moyennes,volatilités):
     print(volatilités_annualisées.round(2)*100)
     return moyennes_annualisées,volatilités_annualisées
 
-# RECUPERATION DU TAUX SANS RISQUE : 
-def importer_et_calculer_le_taux_sans_risque(sr):
+def importer_et_calculer_le_taux_sans_risque(sr:list):
     rf =yf.download(sr,period='5y',interval='1mo')
     irx=(rf['Close'])
 
     rf=(irx.mean().iloc[0])/100
-    
-    
-
     print('Le taux sans risque est de:' ,round(rf,2)*100, '%')
     return rf
 
-
-
-
-# CALCUL DES BÊTAS : 
-def calculer_les_betas(rendements):
-    market = rendements['^SP500TR']
-    BETA={}
-    for action in actions:
-        beta = rendements[action].cov(market) / market.var()
-        print('Le bêta de l action ',action,'est : ',round(beta,2))
-        BETA.update({action:beta})
+def calculer_les_betas(rendements,actifs:list,marché:str):
+    market = rendements[marché]
+    BETAS={}
+    for actif in actifs:
+        beta = rendements[actif].cov(market) / market.var()
+        print('Le bêta de l action ',actif,'est : ',round(beta,2))
+        BETAS.update({actif:beta})
 
     
-    return BETA
+    return BETAS
 
 
 
@@ -107,42 +94,42 @@ def calculer_les_betas(rendements):
 
 # RENTABILITÉS ESPÉRÉES PAR LE MEDAF :
 
-
-def calculer_les_rentabilités_espérées_par_le_MEDAF(rf, BETA, moyennes):
+# cette fonction  retourne aussi la rentabilité de l'indice choisi ----> Rm
+def calculer_les_rentabilités_espérées_par_le_MEDAF(rf, BETA, moyennes,actifs:list,marché:str):     
 
     Medafs=[]
     
-    Rm=moyennes['^SP500TR']
+    Rm=moyennes[marché]
     print('============ RENTABILITÉS ESPERÉES SELON LE MEDAF : :=========')
-    for i in  actions :
-        R = (rf+BETA[i]*(Rm-rf))
+    for actif in  actifs :
+        R = (rf+BETA[actif]*(Rm-rf))
         Ra=round(R,2)
-        print('La rentabilité espérée de l actif ',i,'est : ',Ra*100 ,'%')
+        print('La rentabilité espérée de l actif ',actif,'est : ',Ra*100 ,'%')
         Medafs.append(R)
     return Medafs , Rm
 
 
  
-# Calcul des ratio de sharpe pour chaque action : 
 
-def calculer_les_ratios_de_sharpe(moyennes, volatilités, rf):
+
+def calculer_les_ratios_de_sharpe(moyennes, volatilités, rf,actifs:list):
     Ratios_sharpe=[]
     print('\n============ RATIOS DE SHARPE :=========')
-    for i in  actions :
-        S = (moyennes[i] - rf)/ (volatilités[i])
+    for actif in  actifs :
+        S = (moyennes[actif] - rf)/ (volatilités[actif])
         Sa=round(S,2)
-        print('Le ratio de sharpe de ',i,'est : ',Sa )
+        print('Le ratio de sharpe de ',actif,'est : ',Sa )
         Ratios_sharpe.append(S)
     return Ratios_sharpe
 
 
-def calculer_les_Alphas_de_Jensen(Medafs: list, moyennes: dict):
+def calculer_les_Alphas_de_Jensen(Medafs: list, moyennes: dict,actifs:list):
     Alphas=[]
     print('\n============ ALPHAS DE JENSEN :=========')
-    for i in  actions :
-        A = moyennes[i] - Medafs[actions.index(i)]
+    for actif in  actifs :
+        A = moyennes[actif] - Medafs[actifs.index(actif)]
         Aa=round(A,2)
-        print('L alpha de Jensen de ',i,'est : ',Aa )
+        print('L alpha de Jensen de ',actif,'est : ',Aa )
         Alphas.append(A)
     return Alphas
 
@@ -153,24 +140,26 @@ def calculer_les_Alphas_de_Jensen(Medafs: list, moyennes: dict):
 
 # Simulations monte carlo pour avoir la meilleure pondération maximisant le ratio de sharpe :
 
-def simulation_portefeuilles(rendements, moyennes_annualisées, rf,n):
+def simulation_portefeuilles(rendements, moyennes_annualisées, rf,n,actifs:list):
 
-    matrice_cov = rendements[actions].cov() * 12   # annualisation de la matrice de covariance
+    matrice_cov = rendements[actifs].cov() * 12                         # annualisation de la matrice de covariance
     resultats = []
 
     for i in range(n):
 
-        poids = np.random.random(len(actions))
-        poids /= poids.sum()
+        poids = np.random.random(len(actifs))
+        poids = poids / poids.sum()                                             # normalisation des poids
 
-        rendement = np.sum(poids * moyennes_annualisées[actions])
-        volatilite = np.sqrt(poids.T @ matrice_cov @ poids)
+        rendement = sum(poids * moyennes_annualisées[actifs])
+        volatilite = sqrt(poids.T @ matrice_cov @ poids)
 
         sharpe = (rendement - rf) / volatilite
 
         resultats.append([rendement, volatilite, sharpe, *poids])
-    colonnes = (["Rentabilité", "Volatilité", "Sharpe"]+ actions)
-    return pd.DataFrame(resultats,columns=colonnes)
+    colonnes = (["Rentabilité", "Volatilité", "Sharpe"]+ actifs)
+
+    RES=pd.DataFrame(resultats,columns=colonnes)
+    return RES
 
 
 
@@ -185,20 +174,20 @@ def stats_du_portefeuille_optimal (portefeuille_optimal):
 
     return rentabilité_moyenne , volatilité_moyenne
 
-def calculer_rendement_portefeuille_historique(rendements,portefeuille_optimal):
+def calculer_rendements_historiques_portefeuille(rendements,portefeuille_optimal,actifs:list):
     rendement_portefeuille = 0
-    for action in actions :
-        Rh=rendements[action]*portefeuille_optimal.loc[action]
+    for actif in actifs :
+        Rh=rendements[actif]*portefeuille_optimal.loc[actif]
         rendement_portefeuille+=Rh
     
 
     return rendement_portefeuille
 
-def beta_et_medaf_portefeuille_optimal(BETA,portefeuille_optimal:pd.Series,Rm,rf):
+def beta_et_medaf_portefeuille_optimal(BETA,portefeuille_optimal:pd.Series,Rm,rf,actifs:list):
     beta_p=0
-    for action in actions :
-        poids_actif=portefeuille_optimal.loc[action]
-        b=poids_actif*BETA[action]
+    for actif in actifs :
+        poids_actif=portefeuille_optimal.loc[actif]
+        b=poids_actif*BETA[actif]
         beta_p+=b
     medaf_p=rf+beta_p*(Rm-rf)
     return beta_p , medaf_p
@@ -209,33 +198,32 @@ def alpha_jensen_portefeuille_optimal(rentabilité_moyenne_portefeuille,medaf_p)
 
 
 
-noms=attribution_noms(actions)
+
+noms_actifs=attribution_noms(actions)
 df =télécharger_et_afficher_les_données(P)
 rendements =calculer_les_rendements_mensuels(df)
 moyennes,volatilités =calculer_les_moyennes_et_volatilités(rendements)
 moyennes_annualisées , volatilités_annualisées=annualiser_stats(moyennes,volatilités)
 rf =importer_et_calculer_le_taux_sans_risque(actif_sans_risque)
-BETA =calculer_les_betas(rendements)
-Medafs , Rm =calculer_les_rentabilités_espérées_par_le_MEDAF(rf,BETA, moyennes_annualisées)
-Ratios_sharpe =calculer_les_ratios_de_sharpe(moyennes_annualisées, volatilités_annualisées, rf)
-Alphas =calculer_les_Alphas_de_Jensen(Medafs, moyennes_annualisées)
-simulations = simulation_portefeuilles(rendements, moyennes_annualisées, rf, 10000)
+BETAS =calculer_les_betas(rendements, actions, marché)
+Medafs , Rm =calculer_les_rentabilités_espérées_par_le_MEDAF(rf,BETAS, moyennes_annualisées, actions, marché)
+Ratios_sharpe =calculer_les_ratios_de_sharpe(moyennes_annualisées, volatilités_annualisées, rf,actions,)
+Alphas =calculer_les_Alphas_de_Jensen(Medafs, moyennes_annualisées,actions)
+simulations = simulation_portefeuilles(rendements, moyennes_annualisées, rf, 10000, actions)
 
 
-#==========================================  PORTEFEUILLE OPTIMAL =============================================================
+#==========================================  PORTEFEUILLE OPTIMAL ==============================================================
 print('=========== PORTEFEUILLE OPTIMAL :========\n')
-portefeuille_optimal = simulations.loc[simulations["Sharpe"].idxmax()]
+portefeuille_optimal = simulations.loc[simulations["Sharpe"].idxmax()].round(2)
 print(portefeuille_optimal)
 
 
 # Téléchargement du fichier excel contenant le portefeuille optimal
 portefeuille_optimal.to_excel('Portefeuille optimal.xlsx')
 
-
-
 rentabilté_moyenne_portefeuille ,volatilité_moyenne_portefeuille = stats_du_portefeuille_optimal(portefeuille_optimal)
-rendement_portefeuille_historique = calculer_rendement_portefeuille_historique(rendements,portefeuille_optimal)
-beta_p , medaf_p = beta_et_medaf_portefeuille_optimal(BETA, portefeuille_optimal, Rm, rf)
+rendements_historiques = calculer_rendements_historiques_portefeuille(rendements,portefeuille_optimal,actions)
+beta_p , medaf_p = beta_et_medaf_portefeuille_optimal(BETAS, portefeuille_optimal, Rm, rf,actions)
 alpha_jensen_p = alpha_jensen_portefeuille_optimal(rentabilté_moyenne_portefeuille, medaf_p)
 
 
@@ -244,18 +232,13 @@ alpha_jensen_p = alpha_jensen_portefeuille_optimal(rentabilté_moyenne_portefeui
 
 def visuel_sml(ax):
 
-    betas = [BETA[a] for a in actions]
-
+    betas = [BETAS[a] for a in actions]
     rendements_actifs = [moyennes_annualisées[a] for a in actions]
-        
     beta_max = max(max(betas), beta_p) + 0.5
-
     beta_sml = np.linspace(0, beta_max, 200)
-
     sml = rf + beta_sml * (Rm - rf)
 
     
-
     ax.plot(
         beta_sml,
         sml,
@@ -294,7 +277,7 @@ def visuel_sml(ax):
     )
 
 
-    for nom, beta, rendement in zip(noms,betas,rendements_actifs):
+    for nom, beta, rendement in zip(noms_actifs,betas,rendements_actifs):
 
         ax.annotate(
             nom,
@@ -306,7 +289,7 @@ def visuel_sml(ax):
         beta_p,
         rentabilté_moyenne_portefeuille,
         marker="*",
-        s=500,
+        s=400,
         color="red",
         edgecolor="black",
         label="Portefeuille optimal")
@@ -328,16 +311,11 @@ def visuel_sml(ax):
         label="S&P 500 TR")
 
     ax.set_title("Security Market Line")
-
     ax.set_xlabel("Bêta")
     ax.set_ylabel("Rentabilité")
-
     ax.grid(True)
-
     ax.legend()
-
     cbar = ax.figure.colorbar(scatter,ax=ax)
-
     cbar.set_label("Alpha de Jensen")
 
 
@@ -353,29 +331,19 @@ def visuel_rendements_cumules(ax):
 
     for action, nom, couleur in zip(
         actions,
-        noms,
-        couleurs
-    ):
+        noms_actifs,
+        couleurs):
 
-        perf = (
-            (1 + rendements[action])
-            .cumprod()
-            * 100
-        )
+        perf = ((1 + rendements[action]).cumprod()* 100)
 
         ax.plot(
             perf.index,
             perf,
             color=couleur,
             linewidth=2,
-            label=nom
-        )
+            label=nom)
 
-    perf_portefeuille = (
-        (1 + rendement_portefeuille_historique)
-        .cumprod()
-        * 100
-    )
+    perf_portefeuille = ((1 + rendements_historiques).cumprod()* 100)
 
     ax.plot(
         perf_portefeuille.index,
@@ -423,14 +391,14 @@ def visuel_monte_carlo(ax):
    
     # Portefeuille optimal
   
-    volatlité_moyenne = portefeuille_optimal["Volatilité"]
+    volatilité_moyenne = portefeuille_optimal["Volatilité"]
     rentabilité_moyenne = portefeuille_optimal["Rentabilité"]
 
     ax.scatter(
-        volatlité_moyenne,
+        volatilité_moyenne,
         rentabilité_moyenne,
         marker="*",
-        s=500,
+        s=200,
         color="red",
         edgecolor="black",
         linewidth=1.5,
@@ -455,7 +423,7 @@ def visuel_monte_carlo(ax):
    
     # CML
     
-    pente = (rentabilité_moyenne - rf) / volatlité_moyenne
+    pente = (rentabilité_moyenne - rf) / volatilité_moyenne
 
     volatilités_cml = np.linspace(
         simulations["Volatilité"].min() * 0.90,
@@ -473,16 +441,11 @@ def visuel_monte_carlo(ax):
         label="CML")
 
     
-
-    
     # Zoom et ajustement des axes :
    
-    x_min = min(simulations["Volatilité"].min(),volatilité_marché,volatlité_moyenne)
-
-    x_max = max(simulations["Volatilité"].max(),volatilité_marché,volatlité_moyenne)
-
+    x_min = min(simulations["Volatilité"].min(),volatilité_marché,volatilité_moyenne)
+    x_max = max(simulations["Volatilité"].max(),volatilité_marché,volatilité_moyenne)
     y_min = min(simulations["Rentabilité"].min(),rendement_moyen_marché,rentabilité_moyenne)
-
     y_max = max(simulations["Rentabilité"].max(),rendement_moyen_marché,rentabilité_moyenne)
 
     marge_x = (x_max - x_min) * 0.08
@@ -496,13 +459,9 @@ def visuel_monte_carlo(ax):
     # Habillage
     
     ax.set_title( "10 000 portefeuilles simulés",fontsize=14,pad=10)
-
     ax.set_xlabel("Volatilité",fontsize=11)
-
     ax.set_ylabel("Rentabilité",fontsize=11)
-
     ax.grid(True,linestyle="-",linewidth=0.6,alpha=0.35)
-
     ax.legend(loc="upper left",frameon=True)
 
     
@@ -514,29 +473,14 @@ def visuel_monte_carlo(ax):
     cbar.set_label("Ratio de Sharpe")
 
 
-
-# DASHBOARD
-
 def dashboard():
-
     fig, axes = plt.subplots(nrows=1,ncols=3,figsize=(24,8),constrained_layout=True)
-
     visuel_sml(axes[0])
-
     visuel_rendements_cumules(axes[1])
-
     visuel_monte_carlo(axes[2])
-
     fig.suptitle("Dashboard de simulation CAPM",fontsize=18,fontweight="bold")
-
     plt.show()
 
 
-
 # EXECUTION
-
-
-
-
-
 dashboard()
